@@ -287,4 +287,115 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('  - Cmd/Ctrl + Shift + N: New conversation');
     console.log('  - Enter: Send message');
     console.log('  - Shift + Enter: New line');
+
+    // ============================================
+    // EMAIL WEBHOOK FUNCTIONALITY
+    // ============================================
+
+    // Contact Form Modal Elements
+    const contactBtn = document.getElementById('contactBtn');
+    const contactModal = document.getElementById('contactModal');
+    const closeModal = document.getElementById('closeModal');
+    const contactForm = document.getElementById('contactForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnLoading = submitBtn.querySelector('.btn-loading');
+    const formStatus = document.getElementById('formStatus');
+
+    // ⚠️ IMPORTANT: Replace this with your actual Web3Forms access key
+    // Get your free key at: https://web3forms.com/
+    const WEB3FORMS_ACCESS_KEY = 'YOUR_ACCESS_KEY_HERE';
+
+    // Open modal
+    contactBtn.addEventListener('click', () => {
+        contactModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+
+    // Close modal
+    closeModal.addEventListener('click', closeContactModal);
+    contactModal.addEventListener('click', (e) => {
+        if (e.target === contactModal) {
+            closeContactModal();
+        }
+    });
+
+    function closeContactModal() {
+        contactModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+        formStatus.textContent = '';
+        formStatus.className = 'form-status';
+    }
+
+    // Handle form submission
+    contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Check if access key is configured
+        if (WEB3FORMS_ACCESS_KEY === 'YOUR_ACCESS_KEY_HERE') {
+            showStatus('error', '⚠️ Please configure your Web3Forms access key in script.js');
+            return;
+        }
+
+        // Disable submit button and show loading
+        submitBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnLoading.style.display = 'inline';
+
+        // Get form data
+        const formData = new FormData(contactForm);
+        formData.append('access_key', WEB3FORMS_ACCESS_KEY);
+
+        // Add the recipient email (your email)
+        formData.append('from_name', formData.get('name'));
+        formData.append('subject', `New Contact Form: ${formData.get('subject')}`);
+        formData.append('redirect', 'https://web3forms.com/success');
+
+        try {
+            // Send to Web3Forms webhook
+            const response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showStatus('success', '✅ Message sent successfully! We\'ll get back to you soon.');
+                contactForm.reset();
+
+                // Close modal after 2 seconds
+                setTimeout(() => {
+                    closeContactModal();
+                }, 2000);
+            } else {
+                showStatus('error', '❌ Failed to send message. Please try again.');
+                console.error('Form submission error:', data);
+            }
+        } catch (error) {
+            showStatus('error', '❌ Network error. Please check your connection and try again.');
+            console.error('Network error:', error);
+        } finally {
+            // Re-enable submit button
+            submitBtn.disabled = false;
+            btnText.style.display = 'inline';
+            btnLoading.style.display = 'none';
+        }
+    });
+
+    // Show status message
+    function showStatus(type, message) {
+        formStatus.textContent = message;
+        formStatus.className = `form-status ${type}`;
+    }
+
+    // Escape key to close modal
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && contactModal.classList.contains('active')) {
+            closeContactModal();
+        }
+    });
+
+    console.log('📧 Email webhook functionality loaded!');
+    console.log('⚠️ Remember to configure your Web3Forms access key in script.js');
 });

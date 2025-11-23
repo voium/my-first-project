@@ -56,6 +56,10 @@
                         <div class="user-plan">Pro Plan</div>
                     </div>
                 </div>
+                <button class="contact-btn" id="contactBtn">
+                    <span class="icon">✉</span>
+                    Contact via Email
+                </button>
             </div>
         </aside>
 
@@ -138,6 +142,44 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- Contact Form Modal -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            <h2 class="modal-title">Send us a message</h2>
+            <p class="modal-subtitle">We'll get back to you as soon as possible at wd1vsk@gmail.com</p>
+
+            <form class="contact-form" id="contactForm">
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" name="name" required placeholder="Enter your name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Your Email</label>
+                    <input type="email" id="email" name="email" required placeholder="your.email@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" required placeholder="What's this about?">
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" required placeholder="Tell us what's on your mind..." rows="5"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span class="btn-text">Send Message</span>
+                    <span class="btn-loading" style="display: none;">Sending...</span>
+                </button>
+
+                <div class="form-status" id="formStatus"></div>
+            </form>
+        </div>
     </div>
 
     <script src="script.js"></script>
